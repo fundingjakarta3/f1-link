@@ -5,76 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google" content="notranslate">
 <title>FUNTASTIC</title>
+<link rel="canonical" href="https://fundingjakarta3.github.io/funtastic/">
+<meta http-equiv="refresh" content="3;url=https://fundingjakarta3.github.io/funtastic/">
 <style>
   html,body{margin:0;height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f4f7f6;color:#1d2b2a}
-  #f1-muat{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:14px;text-align:center;padding:24px}
-  .f1-spin{width:34px;height:34px;border:4px solid #cfe3de;border-top-color:#0b8f78;border-radius:50%;animation:f1 .9s linear infinite}
-  @keyframes f1{to{transform:rotate(360deg)}}
-  #f1-galat{display:none;max-width:420px}
-  #f1-galat a,#f1-galat button{display:inline-block;margin-top:10px;padding:10px 16px;border-radius:10px;border:0;background:#0b8f78;color:#fff;font-size:15px;text-decoration:none;cursor:pointer}
+  #kotak{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:14px;text-align:center;padding:24px}
+  a{display:inline-block;margin-top:8px;padding:10px 16px;border-radius:10px;background:#0b8f78;color:#fff;font-size:15px;text-decoration:none}
 </style>
-</head>
-<body>
-<div id="f1-muat">
-  <div class="f1-spin" id="f1-spin"></div>
-  <div id="f1-teks">Memuat FUNTASTIC…</div>
-  <div id="f1-galat">
-    <div>Belum bisa terhubung ke server FUNTASTIC. Periksa internet Anda lalu coba lagi.</div>
-    <button onclick="location.reload()">Coba lagi</button>
-    <a id="f1-cadangan" href="#">Buka lewat tautan Google</a>
-  </div>
-</div>
 <script>
 (function () {
-  // ID deployment web app (tetap, tidak berubah antar-versi). Semua pembaruan aplikasi otomatis ikut.
-  var DEPLOY = 'AKfycbxQRmDYiACYG8YXYWiPRzjtVATbW4XB-rk495RUwA5vbZ79m8wLC0dFiRccDwApyUea';
-  var EXEC = 'https://script.google.com/macros/s/' + DEPLOY + '/exec';
-  var CADANGAN = 'https://script.google.com/a/macros/gmail.com/s/' + DEPLOY + '/exec?x=1';
-
-  // Pengganti google.script.run: memanggil server lewat fetch TANPA cookie Google
-  // (credentials: omit), sehingga tidak terkena galat multi-akun /macros/u/1/.
-  var SHIM = '(' + function (EXEC) {
-    function kirim(f, a) {
-      return fetch(EXEC, {
-        method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ f: f, a: a })
-      }).then(function (r) {
-        if (!r.ok) throw new Error('Server tidak merespons (' + r.status + ').');
-        return r.json();
-      }).then(function (j) {
-        if (!j.ok) throw new Error(j.e || 'Terjadi kesalahan.');
-        return j.d;
-      });
-    }
-    function runner(ok, gagal) {
-      return new Proxy({}, { get: function (t, n) {
-        if (n === 'withSuccessHandler') return function (f) { return runner(f, gagal); };
-        if (n === 'withFailureHandler') return function (f) { return runner(ok, f); };
-        return function () {
-          var a = Array.prototype.slice.call(arguments);
-          kirim(String(n), a).then(function (d) { if (ok) ok(d); }, function (e) { if (gagal) gagal(e); else console.error(e); });
-        };
-      } });
-    }
-    window.google = { script: { run: runner(null, null) } };
-    window.F1_STANDALONE = true;
-  } + ')(' + JSON.stringify(EXEC) + ');';
-
-  document.getElementById('f1-cadangan').href = CADANGAN;
-  fetch(EXEC + '?src=1&_=' + Date.now(), { credentials: 'omit', cache: 'no-store', redirect: 'follow' })
-    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-    .then(function (html) {
-      if (html.indexOf('<html') < 0) throw new Error('Respons tidak dikenal');
-      html = html.replace('<head>', function () { return '<head><script>' + SHIM + '<\/script>'; });
-      document.open(); document.write(html); document.close();
-    })
-    .catch(function () {
-      document.getElementById('f1-spin').style.display = 'none';
-      document.getElementById('f1-teks').style.display = 'none';
-      document.getElementById('f1-galat').style.display = 'block';
-    });
+  var tujuan = 'https://fundingjakarta3.github.io/funtastic/' + location.search + location.hash;
+  var tautan = document.currentScript && document.currentScript.parentNode;
+  // Set the visible link as soon as the body exists; also run after parse.
+  function pasang() {
+    var a = document.getElementById('buka');
+    if (a) a.href = tujuan;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pasang);
+  else pasang();
+  location.replace(tujuan);
 })();
 </script>
+</head>
+<body>
+<div id="kotak">
+  <div>FUNTASTIC pindah ke alamat baru. Anda akan diarahkan otomatis.</div>
+  <a id="buka" href="https://fundingjakarta3.github.io/funtastic/">Buka FUNTASTIC</a>
+</div>
 </body>
 </html>
